@@ -8,9 +8,12 @@ import 'widgets/photo_grid_widget.dart';
 import 'widgets/photo_info_panel.dart';
 import 'photo_viewer_page.dart';
 
+import 'dart:io';
+
 /// الصفحة الرئيسية للمعرض
 class GalleryPage extends StatefulWidget {
-  const GalleryPage({super.key});
+  final String? initialImagePath;
+  const GalleryPage({super.key, this.initialImagePath});
 
   @override
   State<GalleryPage> createState() => _GalleryPageState();
@@ -25,10 +28,28 @@ class _GalleryPageState extends State<GalleryPage> {
   void initState() {
     super.initState();
     _state.addListener(_onStateChanged);
-    _state.init();
+    
+    if (widget.initialImagePath != null) {
+      _loadInitialImage(widget.initialImagePath!);
+    } else {
+      _state.init();
+    }
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
+  }
+
+  Future<void> _loadInitialImage(String path) async {
+    final dir = File(path).parent.path;
+    await _state.navigateToFolder(dir);
+    if (!mounted) return;
+    
+    final index = _state.photos.indexWhere((photo) => photo.path == path);
+    if (index != -1) {
+      _state.selectPhoto(_state.photos[index]);
+      _openViewer(index);
+    }
   }
 
   void _onStateChanged() {

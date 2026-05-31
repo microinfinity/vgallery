@@ -5,7 +5,9 @@ import 'core/theme/vaxp_theme.dart';
 import 'package:venom_config/venom_config.dart';
 import 'presentation/gallery_page.dart';
 
-Future<void> main() async {
+import 'dart:io';
+
+Future<void> main(List<String> args) async {
   // Initialize Flutter bindings first to ensure the binary messenger is ready
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -30,11 +32,20 @@ Future<void> main() async {
     await windowManager.focus();
   });
 
-  runApp(const VaxpApp());
+  String? injectedImagePath;
+  if (args.isNotEmpty) {
+    injectedImagePath = args.first;
+    if (!File(injectedImagePath).existsSync()) {
+      injectedImagePath = null;
+    }
+  }
+
+  runApp(VaxpApp(initialImagePath: injectedImagePath));
 }
 
 class VaxpApp extends StatelessWidget {
-  const VaxpApp({super.key});
+  final String? initialImagePath;
+  const VaxpApp({super.key, this.initialImagePath});
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +53,7 @@ class VaxpApp extends StatelessWidget {
       title: 'VAXP Gallery',
       debugShowCheckedModeBanner: false,
       theme: VaxpTheme.dark,
-      home: const GalleryPage(),
+      home: GalleryPage(initialImagePath: initialImagePath),
     );
   }
 }
