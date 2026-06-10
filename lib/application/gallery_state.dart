@@ -5,7 +5,6 @@ import '../data/thumbnail_service.dart';
 import '../data/favorites_service.dart';
 import '../domain/photo_item.dart';
 import '../domain/folder_item.dart';
-import '../infrastructure/image_isolate.dart';
 
 /// أنواع الترتيب
 enum SortType { name, date, size }
@@ -113,28 +112,31 @@ class GalleryState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// تحميل Thumbnails
+  /// تحميل Thumbnails بالتوازي وبسرعة فائقة
   Future<void> _loadThumbnails() async {
-    for (var i = 0; i < _photos.length; i++) {
-      if (_photos[i].thumbnailBytes == null) {
-        final thumb = await _thumbnailService.getThumbnail(_photos[i].path);
+    final currentPhotos = _photos.toList();
+    final futures = currentPhotos.map((photo) async {
+      if (photo.thumbnailBytes == null) {
+        final thumb = await _thumbnailService.getThumbnail(photo.path);
         if (thumb != null) {
-          _photos[i].thumbnailBytes = thumb;
+          photo.thumbnailBytes = thumb;
 
-          // تحديث الأبعاد لو لم تكن موجودة
-          if (_photos[i].width == null) {
-            final dims =
-                await getImageDimensionsIsolate(_photos[i].path);
+          // تحديث الأبعاد بسرعة فائقة من FFI بدون إنشاء isolates
+          if (photo.width == null) {
+            final dims = _thumbnailService.getImageDimensions(photo.path);
             if (dims != null) {
-              _photos[i].width = dims['width'];
-              _photos[i].height = dims['height'];
+              photo.width = dims['width'];
+              photo.height = dims['height'];
             }
           }
 
-          notifyListeners();
+          if (_photos.contains(photo)) {
+            notifyListeners();
+          }
         }
       }
-    }
+    });
+    await Future.wait(futures);
   }
 
   /// الترتيب

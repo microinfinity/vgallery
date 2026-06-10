@@ -46,7 +46,11 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
     if (mounted) setState(() {});
     // تمرير شريط الـ thumbnails
     _scrollToCurrentThumb();
-    _precacheCurrentPhoto();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _precacheCurrentPhoto();
+      }
+    });
   }
 
   void _precacheCurrentPhoto() {
