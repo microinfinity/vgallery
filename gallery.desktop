@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Gallery
+Comment=Hardware-accelerated photo viewer and gallery for VAXP OS
+Exec=gallery %F
+Icon=image-x-generic
+Terminal=false
+Type=Application
+Categories=Graphics;Viewer;Photography;
+MimeType=image/png;image/jpeg;image/webp;image/bmp;image/gif;
+StartupWMClass=org.vaxp.gallery
+
